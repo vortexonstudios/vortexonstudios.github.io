@@ -1,0 +1,51 @@
+{
+  "id": "/",
+  "name": "Vortexon Studios",
+  "short_name": "Vortexon",
+  "description": "Türkiye'den bağımsız oyun stüdyosu.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "minimal-ui",
+  "background_color": "#0c0c10",
+  "theme_color": "#0c0c10",
+  "icons": [
+    {
+      "src": "/assets/images/vortexon-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/vortexon-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/vortexon-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Oyunlar",
+      "url": "/oyunlar/"
+    },
+    {
+      "name": "Müzik",
+      "url": "/muzik/"
+    },
+    {
+      "name": "Jamler",
+      "url": "/jamler/"
+    },
+    {
+      "name": "Stüdyo",
+      "url": "/studyo/"
+    }
+  ]
+}
