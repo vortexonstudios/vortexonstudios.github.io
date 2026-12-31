@@ -5790,6 +5790,172 @@ html:has(.lightbox[open]) {
   }
 }
 
+/* 75-yaz.css */
+/* Feedback page (/yaz.html, opened from the game's menu). Markup: src/pages/yaz.js, behaviour: src/js/40-pages.js. */
+
+/* The site fonts carry Latin only (without the Vietnamese letters). These languages take the system font for
+   everything, so that no line mixes two typefaces. */
+html:is([lang='ru'], [lang='bg'], [lang='vi'], [lang='ja'], [lang='ko'], [lang='zh-Hans']) .yaz {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.yaz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+  align-items: start;
+}
+
+.yaz__art .cover {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+
+.yaz__main {
+  min-width: 0;
+  max-width: 40rem;
+}
+
+.yaz__title {
+  font-size: var(--fs-h2);
+  letter-spacing: var(--track-title);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.yaz__lead {
+  margin-top: var(--sp-4);
+  color: var(--text-2);
+}
+
+.yaz__form {
+  display: grid;
+  gap: var(--sp-5);
+  margin-top: var(--sp-6);
+}
+
+.yaz__field {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.yaz__field label {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.yaz__optional {
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.yaz__optional::before {
+  content: '(';
+}
+
+.yaz__optional::after {
+  content: ')';
+}
+
+.yaz__field input,
+.yaz__field textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--r-small);
+  background: var(--bg-inset);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.45;
+}
+
+.yaz__field textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.yaz__field input:focus-visible,
+.yaz__field textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.yaz__send {
+  justify-self: start;
+  min-width: 11rem;
+}
+
+.yaz__send[disabled] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.yaz__error {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-small);
+  background: var(--bg-raised);
+}
+
+.yaz__error[hidden],
+.yaz__error a[hidden],
+.yaz__done[hidden],
+.yaz__form[hidden] {
+  display: none;
+}
+
+.yaz__note {
+  font-size: var(--fs-small);
+  color: var(--text-3);
+}
+
+.yaz__note a {
+  color: var(--text-2);
+}
+
+.yaz__done {
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--line-strong);
+  outline: none;
+}
+
+.yaz__thanks {
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.yaz__done .btn {
+  margin-top: var(--sp-5);
+}
+
+@media (min-width: 60em) {
+  .yaz {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .yaz__art {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+}
+
+/* The bare footer is one line: no room for columns above it. */
+.site-footer__base:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.site-footer:has(.site-footer__base:first-child) {
+  padding-block: 1.25rem;
+}
+
 /* accents (src/lib/art.js) */
 [data-accent='market-is-fine'] { --accent: #ffc531; }
 [data-accent='the-black-shift'] { --accent: #f2792b; }

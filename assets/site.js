@@ -1554,6 +1554,9 @@ window.VX_CONFIG = {"icons":{"play":"\u003csvg class=\"icon icon--ui\" viewBox=\
  * 404   /404.html answers every unknown address of the site, so it carries a Turkish and an English block.
  *       When the missing address lies under /en/, the English block is moved in front and gets the filled
  *       button. Without JavaScript both blocks simply stand in their written order.
+ * yaz   /yaz.html, the feedback page the game opens: shows itself in the language of the address (?dil=, else the
+ *       browser's language, else English) and sends the form in the background. The answer of the form service
+ *       cannot be read from here (no CORS), so only a missing connection can be told apart from a sent message.
  */
 (() => {
   'use strict';
@@ -1572,5 +1575,82 @@ window.VX_CONFIG = {"icons":{"play":"\u003csvg class=\"icon icon--ui\" viewBox=\
       button.classList.toggle('btn--primary', block === english);
       button.classList.toggle('btn--ghost', block !== english);
     }
+  });
+
+  const HTML_LANG = { es_419: 'es-419', pt_br: 'pt-BR', pt_pt: 'pt-PT', zh: 'zh-Hans' };
+
+  function pickLanguage(texts, asked) {
+    if (Object.hasOwn(texts, asked)) return asked;
+    for (const tag of navigator.languages || []) {
+      const [base, region] = tag.toLowerCase().split('-');
+      if (base === 'pt') return region === 'pt' ? 'pt_pt' : 'pt_br';
+      if (base === 'es') return !region || region === 'es' ? 'es' : 'es_419';
+      if (Object.hasOwn(texts, base)) return base;
+    }
+    return 'en';
+  }
+
+  VX.onPage('yaz', (main) => {
+    const form = main.querySelector('.yaz__form');
+    const done = main.querySelector('.yaz__done');
+    const error = main.querySelector('[data-yaz-hata]');
+    const send = main.querySelector('.yaz__send');
+    const text = form.querySelector('textarea');
+    const texts = JSON.parse(main.querySelector('[data-yaz-metin]').textContent);
+    const query = new URLSearchParams(location.search);
+    const lang = pickLanguage(texts, query.get('dil') || '');
+    const t = texts[lang];
+
+    document.documentElement.lang = HTML_LANG[lang] || lang;
+    document.title = `Vatan: ${t.baslik}`;
+    for (const el of main.querySelectorAll('[data-yaz]')) el.textContent = t[el.dataset.yaz];
+    if (lang !== 'tr') main.querySelector('[data-yaz-gizlilik]').href = '/privacy.html#english';
+
+    // What the game adds to its address. Opened from anywhere else the last two stay empty.
+    const version = (query.get('surum') || '').match(/^[\w.-]{1,24}$/);
+    form.querySelector('[data-yaz-dil]').value = lang;
+    form.querySelector('[data-yaz-surum]').value = version ? version[0] : '';
+    form.querySelector('[data-yaz-cihaz]').value = version ? (query.get('telefon') === '1' ? 'Telefon' : 'Bilgisayar') : '';
+
+    form.noValidate = true; // the browser's own message would be in the browser's language
+    const fail = (message, withMail) => {
+      error.querySelector('[data-yaz-hata-metin]').textContent = message;
+      error.querySelector('a').hidden = !withMail;
+      error.hidden = false;
+    };
+    const label = send.querySelector('span');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (send.disabled) return;
+      error.hidden = true;
+      if (!text.value.trim()) {
+        fail(t.bos, false);
+        text.focus();
+        return;
+      }
+      send.disabled = true;
+      label.textContent = t.gidiyor;
+      try {
+        await fetch(form.action, { method: 'POST', mode: 'no-cors', credentials: 'omit', body: new URLSearchParams(new FormData(form)), signal: AbortSignal.timeout?.(20000) });
+        text.value = '';
+        form.querySelector('#yaz-yer').value = '';
+        form.hidden = true;
+        done.hidden = false;
+        done.focus({ preventScroll: true });
+        done.scrollIntoView({ block: 'center', behavior: VX.motionOK() ? 'smooth' : 'auto' });
+      } catch {
+        fail(t.hata, true); // what was written stays in the boxes
+      } finally {
+        send.disabled = false;
+        label.textContent = t.gonder;
+      }
+    });
+
+    main.querySelector('[data-yaz-yine]').addEventListener('click', () => {
+      done.hidden = true;
+      form.hidden = false;
+      text.focus();
+    });
   });
 })();
